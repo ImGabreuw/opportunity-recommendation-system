@@ -1,5 +1,6 @@
 package com.metis.opportunity_recommendation_algorithm.internal.models;
 
+import com.metis.opportunity_recommendation_algorithm.internal.models.enums.NodeType;
 import com.metis.opportunity_recommendation_algorithm.internal.models.enums.RelationType;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
@@ -35,6 +36,18 @@ public class KnowledgeGraph {
 
     public List<Node> getNodes() {
         return new ArrayList<>(nodes.values());
+    }
+
+    public Set<Node> getStudents(){
+        return nodes.values().stream()
+                .filter(n -> n.getType() == NodeType.STUDENT)
+                .collect(Collectors.toSet());
+    }
+
+    public Set<Node> getOpportunities(){
+        return nodes.values().stream()
+                .filter(n -> n.getType() == NodeType.OPPORTUNITY)
+                .collect(Collectors.toSet());
     }
 
     public Node getNode(String id) {

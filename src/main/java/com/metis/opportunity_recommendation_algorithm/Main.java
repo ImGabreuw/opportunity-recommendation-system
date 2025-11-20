@@ -19,18 +19,25 @@ public class Main {
 
         int option;
         while ((option = console.readOption()) != Console.EXIT_OPTION) {
-            switch (option) {
-                case 1 -> console.readCommand();
-                case 2 -> console.writeCommand();
-                case 3 -> console.insertNodeCommand();
-                case 4 -> console.insertEdgeCommand();
-                case 5 -> console.removeNodeCommand();
-                case 6 -> console.removeEdgeCommand();
-                case 7 -> console.showFileContentCommand();
-                case 8 -> console.showGraphCommand();
-                case 9 -> console.showGraphConnectivityCommand();
-                case 10 -> console.showRecommendationCommand();
-                default -> System.out.println("Opção inválida. Tente novamente.");
+            try{
+                switch (option) {
+                    case 1 -> console.readCommand();
+                    case 2 -> console.writeCommand();
+                    case 3 -> console.insertNodeCommand();
+                    case 4 -> console.insertEdgeCommand();
+                    case 5 -> console.removeNodeCommand();
+                    case 6 -> console.removeEdgeCommand();
+                    case 7 -> console.showFileContentCommand();
+                    case 8 -> console.showGraphCommand();
+                    case 9 -> console.showGraphConnectivityCommand();
+                    case 10 -> console.showRecommendationCommand();
+                    case 11 -> console.showCandidatesForOpportunityCommand();
+                    case 12 -> console.showTopOpportunitiesCommand();
+                    default -> System.out.println("Opção inválida. Tente novamente.");
+                }
+
+            }catch (Exception e){
+                System.out.println("Erro Interno: " + e.getMessage());
             }
         }
 
