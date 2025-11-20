@@ -1,7 +1,6 @@
 package com.metis.opportunity_recommendation_algorithm.api;
 
 import com.metis.opportunity_recommendation_algorithm.api.response.OpportunityResponse;
-import com.metis.opportunity_recommendation_algorithm.internal.models.response.ScoredOpportunityResponse;
 import com.metis.opportunity_recommendation_algorithm.internal.models.response.ScoredStudentResponse;
 
 import java.util.List;
