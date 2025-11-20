@@ -61,6 +61,24 @@ somando 2,0 pontos. Com isso, o rank gerado é:
 
 Note que os pesos das conexões dos alunos não é contabilizado, tendo importância reduzida no processo.
 
+## Solução implementada
+
+Analisando o sistema de recomendação e a modelagem do grafo, nota-se que o algoritmo de recomendação se baseia em uma adaptação do algoritmo
+de Dijkstra, pois ao invés de comparar rotas para determinar a de menor custo, a cada rota encontrada, o seu custo é acumulado no total, posto que
+o objeto é encontrar o maior custo, o qual denominamos de _score_. Por meio desse algoritmo, foram determinadas as oportunidades mais adequadas para um determinado aluno.
+
+Em seguida, foi aplicada uma adaptação do Floyd-Warshal, o qual trabalha com um mapeamento completo de custos entre pares de vértices, retornando, ao final,
+uma matriz V x V de menores custos. Enquanto no algoritmo original são comparadas todas as rotas possíveis entre dois vértices, no nosso trabalho apenas executamos
+o algoritmo de recomendação de todos os alunos para todas as oportunidades, armazenando em uma matriz de oportunidades por alunos os respectivos _scores_. Assim,
+três tipos de análises eram possíveis de serem feitas:
+- Os candidatos mais adequados para uma oportunidade
+- As oportunidades mais relevantes globalmente
+- As oportunidades menos relevantes globalmente
+
+Por fim, uma última técnica aplicada foi a do algoritmo de Kosaraju, o qual retorna os componentes fortemente conexos do grafo. Com ela, foi possível analisar a qualidade do grafo de conhecimento, pois quanto mais conexos são os componentes, maior a diversificação de oportunidades que podem ser recomendadas ao aluno.
+
+Após aplicar as técnicas, três características principais do grafo modelado foram observadas. Inicialmente, percebeu-se que o grafo possui 4 partições, nas quais os vértices que as compões não se conectam entre si, mas com os outros. Essas partições são relacionadas aos 4 tipos de vértices: Aluno, Oportunidade, Tema e Habilidade. Além disso, por meio da técnica anterior, percebeu-se que os componentes gerados são, em geral, fracamente conexos, pois não existem relações que sigam no sentido inverso de conexões existentes, como uma aresta orientada de um tema para um aluno, o que classifica o grafo em C1. Por fim, ao analisar os graus dos vértices, foi observado que os alunos e oportunidades apenas possuem grau de saída, enquanto temas e habilidade possuem ambos.
+
 ## ODS
 
 Baseado no contexto desse projeto, pode-se afirmar que ele está de acordo com os objetivos:
@@ -272,11 +290,31 @@ op7 RELATED_TO_THEME tema_seguranca
 
 ![](https://github.com/user-attachments/assets/a3a59a23-475f-4719-be96-8f1714f92a0e)
 
-### Opção 11. Encerrar a aplicação.
+### Opção 11. Apresentar candidatos recomendados a uma oportunidade.
+
+#### Oportunidade inexistente
+<img width="655" height="161" alt="{9170C95B-0377-4738-98BF-E0D9A84C1347}" src="https://github.com/user-attachments/assets/e3d18b39-4e8c-4582-8735-d0d62f8f6343" />
+
+#### Oportunidade existente, utilizando top 10
+<img width="815" height="394" alt="{D6FFE24A-106A-466C-BA33-0C3629506275}" src="https://github.com/user-attachments/assets/d8ac7d9a-402f-4536-b3dc-e680c80e1a0d" />
+
+### Opção 12. Apresentar lista de oportunidades mais e menos recomendadas globalmente.
+
+#### TopN sendo maior que a metade da quantidade total de oportunidades
+<img width="821" height="566" alt="{C112E4DE-DE65-4574-8E31-FF9F0AE4CFC6}" src="https://github.com/user-attachments/assets/954445e5-c32b-40c7-9f2d-456531a63cef" />
+
+> Por ter 7 oportunidades cadastradas e um top 5, não é possível exibir 5 diferentes para as mais bem classificadas e as piores ranqueadas, repetindo as oportunidades 3, 2, e 5 em ambas as tabelas
+
+#### TopN sendo menor que a metade da quantidade total de oportunidades
+<img width="781" height="476" alt="{B1204E25-1F19-4A0B-8662-8FF4FD0A510C}" src="https://github.com/user-attachments/assets/a243e74d-4aa7-492c-9ab1-6c60d7b8c97d" />
+
+> Por ter um top 3, foi possível exibir 3 itens diferentes em cada tabela e, como a oportunidade 2 está exatamente no meio da classificação global (em 4°), não apareceu em nenhuma das duas tabelas.
+
+### Opção 13. Encerrar a aplicação.
 
 #### Encerrando a aplicação
 
-![](https://github.com/user-attachments/assets/aeee958d-2fcf-441a-930f-0e8a68200f9a)
+<img width="413" height="137" alt="{6C7ED082-3C6C-4ADE-8A70-E324D76A01C1}" src="https://github.com/user-attachments/assets/c5ae2da2-4d41-4cde-adc5-62ae3770b4b5" />
 
 ## Repositório
 
