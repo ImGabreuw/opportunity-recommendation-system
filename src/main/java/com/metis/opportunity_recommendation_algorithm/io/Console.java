@@ -9,6 +9,7 @@ import com.metis.opportunity_recommendation_algorithm.internal.models.*;
 import com.metis.opportunity_recommendation_algorithm.internal.models.enums.DirectedGraphCategory;
 import com.metis.opportunity_recommendation_algorithm.internal.models.enums.NodeType;
 import com.metis.opportunity_recommendation_algorithm.internal.models.enums.RelationType;
+import com.metis.opportunity_recommendation_algorithm.internal.models.response.ScoredStudentResponse;
 import lombok.RequiredArgsConstructor;
 
 import java.io.IOException;
@@ -16,11 +17,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Scanner;
+import java.util.Set;
 
 @RequiredArgsConstructor
 public class Console {
 
-    public static final int EXIT_OPTION = 11;
+    public static final int EXIT_OPTION = 13;
 
     private final GraphReader reader;
     private final GraphWriter writer;
@@ -43,7 +45,9 @@ public class Console {
     8. Mostrar grafo;
     9. Apresentar a conexidade do grafo e o reduzido;
     10. Apresentar recomendações para um aluno;
-    11. Encerrar a aplicação.
+    11. Apresentar candidatos recomendados a uma oportunidade
+    12. Apresentar lista de oportunidades mais e menos recomendadas globalmente
+    13. Encerrar a aplicação.
      */
 
     public void printMenuCommands() {
@@ -59,7 +63,9 @@ public class Console {
         System.out.println("8. Mostrar grafo");
         System.out.println("9. Apresentar a conexidade do grafo e o reduzido");
         System.out.println("10. Apresentar recomendações para um aluno");
-        System.out.println("11. Encerrar a aplicação");
+        System.out.println("11. Apresentar candidatos recomendados a uma oportunidade");
+        System.out.println("12. Apresentar lista de oportunidades mais e menos recomendadas globalmente");
+        System.out.println("13. Encerrar a aplicação");
         System.out.print("Escolha uma opção: ");
     }
 
@@ -265,6 +271,67 @@ public class Console {
         }
     }
 
+    public void showCandidatesForOpportunityCommand() {
+        if (graph == null) {
+            System.out.println(">>> Nenhum grafo carregado. Use o comando 1 para ler os dados do arquivo.");
+            return;
+        }
+
+        System.out.print(">>> Informe o ID da oportunidade: ");
+        String opportunityId = scanner.nextLine();
+
+        Node opportunityNode = graph.getNode(opportunityId);
+
+        if (opportunityNode == null || !opportunityNode.isOpportunityNode()) {
+            System.out.println(">>> Vértice de oportunidade não encontrado.");
+            return;
+        }
+
+        System.out.println(">>> Informe o número de candidatos desejados: ");
+        int topN;
+        try {
+            topN = Integer.parseInt(scanner.nextLine());
+        } catch (NumberFormatException e) {
+            System.out.println(">>> Número inválido. Usando 5 como padrão.");
+            topN = 5;
+        }
+
+        Recommender recommender = RecommenderFactory.create(graph);
+        List<ScoredStudentResponse> candidates = recommender.listCandidates(opportunityId, topN);
+
+        if (candidates.isEmpty()) {
+            System.out.println(">>> Nenhum candidato recomendado encontrado.");
+        } else {
+            printStudentsByOpportunityTable(candidates, opportunityId, topN);
+        }
+    }
+
+    public void showTopOpportunitiesCommand() {
+        if (graph == null) {
+            System.out.println(">>> Nenhum grafo carregado. Use o comando 1 para ler os dados do arquivo.");
+            return;
+        }
+
+        System.out.println(">>> Informe o número de oportunidades a listar melhores e piores: ");
+        int topN;
+        try {
+            topN = Integer.parseInt(scanner.nextLine());
+        } catch (NumberFormatException e) {
+            System.out.println(">>> Número inválido. Usando 5 como padrão.");
+            topN = 5;
+        }
+
+        Recommender recommender = RecommenderFactory.create(graph);
+        List<OpportunityResponse> topBestOpportunities = recommender.listTopOpportunities(topN,true);
+        List<OpportunityResponse> topWorstOpportunities = recommender.listTopOpportunities(topN,false);
+
+        if (topBestOpportunities.isEmpty() && topWorstOpportunities.isEmpty()) {
+            System.out.println(">>> Nenhuma oportunidade recomendada encontrada.");
+        } else {
+            printTopOpportunitiesTable(topBestOpportunities, topWorstOpportunities);
+        }
+    }
+
     private static void printOpportunitiesTable(String studentId, List<OpportunityResponse> opportunities) {
         System.out.printf("=== Recomendações de Oportunidades para o Aluno '%s' ===\n", studentId);
 
@@ -279,5 +346,51 @@ public class Console {
 
         System.out.println("-------------------------------------------------------------------------------------");
     }
+
+    private static void printStudentsByOpportunityTable(List<ScoredStudentResponse> studentsAndScores, String opportunityId, int topN) {
+        System.out.printf("=== Top %d Candidatos Recomendados para a Oportunidade '%s' ===\n", topN, opportunityId);
+
+        // Elementos alinhados a esquerda com largura fixa
+        System.out.printf("%-5s %-15s %-10s\n", "No.", "ID", "Relevância");
+        System.out.println("-------------------------------------------------------------------------------------");
+
+        for (int i = 0; i < studentsAndScores.size(); i++) {
+            ScoredStudentResponse ssr = studentsAndScores.get(i);
+            System.out.printf("%-5d %-15s %-10.2f\n", i + 1, ssr.student().getId(), ssr.score());
+        }
+
+        System.out.println("-------------------------------------------------------------------------------------");
+    }
+
+    private static void printTopOpportunitiesTable(List<OpportunityResponse> topBestOpportunities,
+                                                   List<OpportunityResponse> topWorstOpportunities) {
+        System.out.println("=== Oportunidades Mais Recomendadas ===\n");
+
+        // Elementos alinhados a esquerda com largura fixa
+        System.out.printf("%-5s %-15s %-50s %-10s\n", "No.", "ID", "Descrição", "Relevância Global");
+        System.out.println("-------------------------------------------------------------------------------------");
+
+        for (int i = 0; i < topBestOpportunities.size(); i++) {
+            OpportunityResponse opp = topBestOpportunities.get(i);
+            System.out.printf("%-5d %-15s %-50s %-10.2f\n", i + 1, opp.id(), opp.description(), opp.relevanceScore());
+        }
+
+        System.out.println("-------------------------------------------------------------------------------------\n");
+
+        System.out.println("=== Oportunidades Menos Recomendadas ===\n");
+
+        // Elementos alinhados a esquerda com largura fixa
+        System.out.printf("%-5s %-15s %-50s %-10s\n", "No.", "ID", "Descrição", "Relevância Global");
+        System.out.println("-------------------------------------------------------------------------------------");
+
+        for (int i = 0; i < topWorstOpportunities.size(); i++) {
+            OpportunityResponse opp = topWorstOpportunities.get(i);
+            System.out.printf("%-5d %-15s %-50s %-10.2f\n", i + 1, opp.id(), opp.description(), opp.relevanceScore());
+        }
+
+        System.out.println("-------------------------------------------------------------------------------------");
+    }
+
+
 
 }

@@ -1,10 +1,6 @@
 package com.metis.opportunity_recommendation_algorithm.internal.engine;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import com.metis.opportunity_recommendation_algorithm.internal.models.KnowledgeGraph;
@@ -12,6 +8,7 @@ import com.metis.opportunity_recommendation_algorithm.internal.models.Node;
 import com.metis.opportunity_recommendation_algorithm.internal.models.enums.RelationType;
 import com.metis.opportunity_recommendation_algorithm.internal.models.response.ScoredOpportunityResponse;
 
+import com.metis.opportunity_recommendation_algorithm.internal.models.response.ScoredStudentResponse;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
@@ -22,7 +19,7 @@ public class RecommendationAlgorithm {
     /**
         Devolve a lista de oportunidades recomendadas ao aluno, de forma rankeada.
 
-        @param studentId
+        @param studentId Id do aluno
         @param topN Número de recomendações
      */
     public List<ScoredOpportunityResponse> recommend(String studentId, int topN) {
@@ -78,6 +75,44 @@ public class RecommendationAlgorithm {
                 .sorted(Comparator.comparingDouble(ScoredOpportunityResponse::score).reversed())
                 .limit(topN)
                 .collect(Collectors.toList());
+    }
+
+    /**
+        Monta um mapeamento global de recomendações, permitindo avaliar o aluno
+        mais adequado para uma oportunidade e a oportunidade  de pior score global
+     */
+    public Map<String, Set<ScoredStudentResponse>> globalRecommendation() {
+        Map<String, Set<ScoredStudentResponse>> globalRecommendation = new HashMap<>();
+        Set<Node> opportunites = graph.getOpportunities();
+
+        if(opportunites.isEmpty()){
+            throw new IllegalArgumentException("Opportunities not found");
+        }
+
+        opportunites.forEach(op -> globalRecommendation.putIfAbsent(op.getId(), new HashSet<>()));
+
+        Set<Node> students = graph.getStudents();
+        if(students.isEmpty()){
+            throw new IllegalArgumentException("Students not found");
+        }
+        for(Node student : students){
+            List<ScoredOpportunityResponse> recommendedOpportunities = recommend(student.getId(), opportunites.size());
+
+            for(ScoredOpportunityResponse scoredOpportunityResponse : recommendedOpportunities){
+                Node opportunity = scoredOpportunityResponse.opportunity();
+
+                Set<ScoredStudentResponse> studentResponses = globalRecommendation.get(opportunity.getId());
+
+                studentResponses.add(new  ScoredStudentResponse(student, scoredOpportunityResponse.score()));
+
+                studentResponses = studentResponses.stream()
+                       .sorted(Comparator.comparingDouble(ScoredStudentResponse::score).reversed())
+                       .collect(Collectors.toSet());
+            }
+        }
+
+        return globalRecommendation;
+
     }
 
 }
